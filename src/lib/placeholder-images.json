@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "romantic-couple-1",
+      "description": "A happy couple walking in a garden",
+      "imageUrl": "https://images.unsplash.com/photo-1541385496969-a3edfa5a94ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxyb21hbnRpYyUyMGNvdXBsZXxlbnwwfHx8fDE3NzA5MjM4OTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "romantic couple"
+    },
+    {
+      "id": "proposal-ring",
+      "description": "An elegant engagement ring in a box",
+      "imageUrl": "https://images.unsplash.com/photo-1559006864-38a01f201f95?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxlbmdhZ2VtZW50JTIwcmluZ3xlbnwwfHx8fDE3NzEwMDcwNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "engagement ring"
+    },
+    {
+      "id": "rose-bouquet",
+      "description": "A beautiful bouquet of red roses",
+      "imageUrl": "https://images.unsplash.com/photo-1548094967-e25a127d1f6d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyb3NlJTIwYm91cXVldHxlbnwwfHx8fDE3NzA5Nzc3MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rose bouquet"
+    }
+  ]
 }
