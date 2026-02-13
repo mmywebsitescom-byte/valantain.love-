@@ -1,21 +1,31 @@
 
 "use client";
 
-import { useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useEffect, use } from 'react';
+import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 
-export default function RedirectToNewPath() {
+interface PageProps {
+  params: Promise<{
+    userId: string;
+    id: string;
+  }>;
+}
+
+/**
+ * Redirects legacy /proposal/[userId]/[id] links to the new /v/[userId]/[id] structure.
+ */
+export default function RedirectToNewPath({ params }: PageProps) {
   const router = useRouter();
-  const params = useParams();
+  const resolvedParams = use(params);
 
   useEffect(() => {
-    if (params?.userId && params?.id) {
-      router.replace(`/v/${params.userId}/${params.id}`);
+    if (resolvedParams?.userId && resolvedParams?.id) {
+      router.replace(`/v/${resolvedParams.userId}/${resolvedParams.id}`);
     } else {
       router.replace('/');
     }
-  }, [params, router]);
+  }, [resolvedParams, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#FFF5F7]">
