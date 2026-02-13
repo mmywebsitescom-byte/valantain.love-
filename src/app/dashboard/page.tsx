@@ -4,7 +4,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, Plus, ExternalLink, Trash2, Share2, Loader2, LogOut } from 'lucide-react';
+import { Heart, Plus, Trash2, Share2, Loader2, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeartBackground } from '@/components/HeartBackground';
@@ -39,7 +39,8 @@ export default function DashboardPage() {
 
   const copyLink = (proposalId: string) => {
     if (!user) return;
-    const link = `${window.location.origin}/proposal/${user.uid}/${proposalId}`;
+    // Updated route path to match the new robust routing structure
+    const link = `${window.location.origin}/v/${user.uid}/${proposalId}`;
     navigator.clipboard.writeText(link);
     toast({
       title: "Link Copied!",
@@ -119,7 +120,7 @@ export default function DashboardPage() {
                   </p>
                 </CardContent>
                 <CardFooter className="bg-primary/5 p-4 flex gap-2">
-                  <Link href={`/proposal/${user.uid}/${proposal.id}`} target="_blank" className="flex-1">
+                  <Link href={`/v/${user.uid}/${proposal.id}`} target="_blank" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full bg-white gap-2">
                       <Heart size={14} className="text-primary" /> Preview
                     </Button>
