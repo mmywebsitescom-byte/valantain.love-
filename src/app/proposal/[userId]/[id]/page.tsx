@@ -4,7 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
-import { Heart, Sparkles, Loader2 } from 'lucide-react';
+import { Heart, Sparkles, Loader2, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HeartBackground } from '@/components/HeartBackground';
 import { MusicPlayer } from '@/components/MusicPlayer';
@@ -14,8 +14,8 @@ import { doc, serverTimestamp } from 'firebase/firestore';
 
 export default function SharedProposalPage() {
   const params = useParams();
-  const userId = params.userId as string;
-  const proposalId = params.id as string;
+  const userId = params?.userId as string;
+  const proposalId = params?.id as string;
   const db = useFirestore();
 
   const [hasResponded, setHasResponded] = useState(false);
@@ -64,37 +64,44 @@ export default function SharedProposalPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF0F0] text-center p-6">
         <HeartBackground />
-        <h1 className="font-headline text-4xl text-primary mb-4">Proposal Not Found</h1>
-        <p className="text-muted-foreground">This magical link seems to have expired or never existed.</p>
+        <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10">
+          <Heart className="text-primary w-16 h-16 mx-auto mb-6 opacity-20" />
+          <h1 className="font-headline text-4xl text-primary mb-4">Proposal Not Found</h1>
+          <p className="text-muted-foreground">This magical link seems to have expired or never existed. Please check with your special someone!</p>
+        </div>
       </div>
     );
   }
 
-  // Already accepted check
   const showSuccess = hasResponded || proposal.hasAccepted;
 
+  // Map song names to URLs if needed, otherwise use a romantic placeholder
+  const songUrl = proposal.song === 'Romantic Waltz' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' :
+                  proposal.song === 'Piano Serenade' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' :
+                  'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#FAF0F0] relative">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#FAF0F0] relative overflow-x-hidden">
       <HeartBackground />
-      <MusicPlayer autoPlay={true} />
+      <MusicPlayer autoPlay={true} url={songUrl} />
       
       {!showSuccess ? (
         <div className="max-w-2xl w-full relative z-10 text-center space-y-8 animate-in fade-in zoom-in duration-700">
-          <div className="relative w-full aspect-video rounded-3xl overflow-hidden shadow-2xl border-4 border-white mb-8 group">
+          <div className="relative w-full aspect-video rounded-3xl overflow-hidden shadow-2xl border-4 border-white mb-8 group bg-white/20">
             <Image 
               src={proposal.photoUrl || PlaceHolderImages[0].imageUrl} 
               alt="Our Moments" 
               fill 
               className="object-cover group-hover:scale-105 transition-transform duration-1000"
-              data-ai-hint="romantic couple"
+              data-ai-hint="romantic photo"
             />
           </div>
 
-          <div className="bg-white/60 backdrop-blur-md p-10 rounded-3xl shadow-xl border border-white/40 space-y-6">
+          <div className="bg-white/60 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-xl border border-white/40 space-y-6">
             <h1 className="font-headline text-5xl md:text-7xl text-foreground mb-4">
               {proposal.recipientName},
             </h1>
-            <p className="font-body text-2xl italic leading-relaxed text-muted-foreground whitespace-pre-line">
+            <p className="font-body text-xl md:text-2xl italic leading-relaxed text-muted-foreground whitespace-pre-line">
               "{proposal.message}"
             </p>
             <div className="pt-10 flex flex-col items-center gap-6">
@@ -125,7 +132,9 @@ export default function SharedProposalPage() {
               </Button>
             </div>
           </div>
-          <div className="text-sm text-muted-foreground italic">From: {proposal.creatorName}</div>
+          <div className="text-sm text-muted-foreground italic bg-white/40 inline-block px-4 py-1 rounded-full">
+            From: {proposal.creatorName}
+          </div>
         </div>
       ) : (
         <div className="max-w-2xl w-full relative z-10 text-center space-y-8 animate-in fade-in zoom-in duration-1000">
@@ -138,15 +147,15 @@ export default function SharedProposalPage() {
                 <Heart className="text-primary w-20 h-20 fill-primary" />
               </div>
               <h1 className="font-headline text-6xl md:text-8xl text-primary mb-6 animate-bounce">
-                She said YES! 🎉
+                They said YES! 🎉
               </h1>
-              <p className="font-body text-3xl text-muted-foreground leading-relaxed italic px-4">
+              <p className="font-body text-2xl md:text-3xl text-muted-foreground leading-relaxed italic px-4">
                 "I am the luckiest person in the world to have you. Our journey together officially begins here, filled with endless love and joy."
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 py-8">
+          <div className="grid grid-cols-3 gap-4 py-8 max-w-xs mx-auto">
             <div className="explode-container relative h-20">
                <Heart className="text-primary w-10 h-10 absolute left-1/2 top-1/2 explode" fill="currentColor" />
             </div>
@@ -160,7 +169,7 @@ export default function SharedProposalPage() {
 
           <div className="bg-white/40 backdrop-blur-sm p-6 rounded-2xl inline-flex items-center gap-2 text-primary">
             <Sparkles className="animate-spin" />
-            <span className="font-headline text-xl">A new chapter starts today...</span>
+            <span className="font-headline text-xl">A beautiful chapter begins...</span>
             <Sparkles className="animate-spin" />
           </div>
         </div>

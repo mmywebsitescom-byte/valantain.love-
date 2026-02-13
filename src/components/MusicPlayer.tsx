@@ -5,16 +5,17 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Music, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export const MusicPlayer = ({ autoPlay = false }: { autoPlay?: boolean }) => {
+export const MusicPlayer = ({ autoPlay = false, url }: { autoPlay?: boolean; url?: string }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const defaultUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3";
 
   const togglePlay = () => {
     if (audioRef.current) {
       if (isPlaying) {
         audioRef.current.pause();
       } else {
-        audioRef.current.play();
+        audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
       }
       setIsPlaying(!isPlaying);
     }
@@ -22,16 +23,24 @@ export const MusicPlayer = ({ autoPlay = false }: { autoPlay?: boolean }) => {
 
   useEffect(() => {
     if (autoPlay && audioRef.current) {
-      // Browsers often block autoplay without user interaction, 
-      // but we'll try or let the first interaction trigger it.
-      const handleFirstClick = () => {
+      const handleFirstInteraction = () => {
         if (audioRef.current && !isPlaying) {
           audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
         }
-        window.removeEventListener('click', handleFirstClick);
+        window.removeEventListener('click', handleFirstInteraction);
+        window.removeEventListener('keydown', handleFirstInteraction);
+        window.removeEventListener('touchstart', handleFirstInteraction);
       };
-      window.addEventListener('click', handleFirstClick);
-      return () => window.removeEventListener('click', handleFirstClick);
+      
+      window.addEventListener('click', handleFirstInteraction);
+      window.addEventListener('keydown', handleFirstInteraction);
+      window.addEventListener('touchstart', handleFirstInteraction);
+      
+      return () => {
+        window.removeEventListener('click', handleFirstInteraction);
+        window.removeEventListener('keydown', handleFirstInteraction);
+        window.removeEventListener('touchstart', handleFirstInteraction);
+      };
     }
   }, [autoPlay, isPlaying]);
 
@@ -40,7 +49,7 @@ export const MusicPlayer = ({ autoPlay = false }: { autoPlay?: boolean }) => {
       <audio
         ref={audioRef}
         loop
-        src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" // Romantic placeholder
+        src={url || defaultUrl}
       />
       <Button
         onClick={togglePlay}
@@ -55,7 +64,7 @@ export const MusicPlayer = ({ autoPlay = false }: { autoPlay?: boolean }) => {
         )}
       </Button>
       {isPlaying && (
-        <div className="absolute -top-12 right-0 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full border border-primary text-xs font-medium text-primary shadow-sm whitespace-nowrap">
+        <div className="absolute -top-12 right-0 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full border border-primary text-xs font-medium text-primary shadow-sm whitespace-nowrap animate-in fade-in slide-in-from-bottom-2">
           <Music className="inline w-3 h-3 mr-1" /> Playing Romantic Melody
         </div>
       )}
