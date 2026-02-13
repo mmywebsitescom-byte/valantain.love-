@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, use } from 'react';
@@ -114,7 +115,7 @@ export default function SharedProposalPage({ params }: PageProps) {
 
             <div className="space-y-4">
               <p className="font-body text-xl md:text-2xl italic text-muted-foreground">
-                {proposal.message}
+                "{proposal.message}"
               </p>
               <div className="font-headline text-xl text-foreground font-semibold">
                 From: {proposal.creatorName}
