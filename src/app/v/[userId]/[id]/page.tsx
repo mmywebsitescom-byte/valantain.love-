@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, use } from 'react';
@@ -19,14 +18,13 @@ interface PageProps {
 }
 
 export default function SharedProposalPage({ params }: PageProps) {
-  // Using React.use() to unwrap params which is the standard pattern in Next.js 15
   const resolvedParams = use(params);
   const userId = resolvedParams.userId;
   const proposalId = resolvedParams.id;
   
   const db = useFirestore();
   const [hasResponded, setHasResponded] = useState(false);
-  const [noButtonStyle, setNoButtonStyle] = useState({});
+  const [noButtonStyle, setNoButtonStyle] = useState<React.CSSProperties>({});
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -41,11 +39,12 @@ export default function SharedProposalPage({ params }: PageProps) {
   const { data: proposal, isLoading } = useDoc(proposalRef);
 
   const handleNoHover = () => {
-    const randomX = Math.random() * 200 - 100;
-    const randomY = Math.random() * 200 - 100;
+    const randomX = Math.random() * 300 - 150;
+    const randomY = Math.random() * 300 - 150;
     setNoButtonStyle({
+      position: 'relative',
       transform: `translate(${randomX}px, ${randomY}px)`,
-      transition: 'all 0.2s ease-out'
+      transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
     });
   };
 
@@ -59,12 +58,11 @@ export default function SharedProposalPage({ params }: PageProps) {
     setHasResponded(true);
   };
 
-  // Ensure we are fully loaded and mounted before making decisions about the UI
   const isInitialLoading = !mounted || (!!proposalRef && isLoading);
 
   if (isInitialLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF0F0]">
+      <div className="min-h-screen flex items-center justify-center bg-[#FFF5F7]">
         <Loader2 className="animate-spin text-primary w-12 h-12" />
       </div>
     );
@@ -72,14 +70,14 @@ export default function SharedProposalPage({ params }: PageProps) {
 
   if (!proposal) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF0F0] text-center p-6">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFF5F7] text-center p-6">
         <HeartBackground />
-        <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10">
+        <div className="bg-white p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100">
           <Heart className="text-primary w-16 h-16 mx-auto mb-6 opacity-20" />
           <h1 className="font-headline text-4xl text-primary mb-4">Proposal Not Found</h1>
-          <p className="text-muted-foreground">This magical link seems to have expired or never existed. Please check with your special someone!</p>
+          <p className="text-muted-foreground">This magical link seems to have expired or never existed.</p>
           <div className="mt-8">
-            <Button variant="outline" onClick={() => window.location.href = '/'}>Go to Home</Button>
+            <Button variant="outline" className="rounded-full" onClick={() => window.location.href = '/'}>Go to Home</Button>
           </div>
         </div>
       </div>
@@ -93,96 +91,91 @@ export default function SharedProposalPage({ params }: PageProps) {
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#FAF0F0] relative overflow-x-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#FFF5F7] relative overflow-x-hidden">
       <HeartBackground />
       <MusicPlayer autoPlay={true} url={songUrl} />
       
       {!showSuccess ? (
-        <div className="max-w-2xl w-full relative z-10 text-center space-y-8 animate-in fade-in zoom-in duration-700">
-          <div className="relative w-full aspect-video rounded-3xl overflow-hidden shadow-2xl border-4 border-white mb-8 group bg-white/20">
-            <Image 
-              src={proposal.photoUrl || PlaceHolderImages[0].imageUrl} 
-              alt="Our Moments" 
-              fill 
-              className="object-cover group-hover:scale-105 transition-transform duration-1000"
-              data-ai-hint="romantic photo"
-            />
-          </div>
-
-          <div className="bg-white/60 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-xl border border-white/40 space-y-6">
-            <h1 className="font-headline text-5xl md:text-7xl text-foreground mb-4">
-              {proposal.recipientName},
+        <div className="max-w-xl w-full relative z-10 text-center animate-in fade-in zoom-in duration-1000">
+          <div className="bg-white p-6 md:p-12 rounded-[2.5rem] shadow-2xl border border-pink-50 space-y-8">
+            <h1 className="font-headline text-4xl md:text-5xl text-primary font-bold leading-tight">
+              {proposal.recipientName}, will you be my Valentine?
             </h1>
-            <p className="font-body text-xl md:text-2xl italic leading-relaxed text-muted-foreground whitespace-pre-line">
-              "{proposal.message}"
-            </p>
-            <div className="pt-10 flex flex-col items-center gap-6">
-              <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center heartbeat mb-4">
-                <Heart className="text-primary w-10 h-10 fill-primary" />
-              </div>
-              <h2 className="font-headline text-3xl md:text-5xl text-primary font-bold">
-                Will you be my Valentine forever?
-              </h2>
+
+            <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border-2 border-pink-50">
+              <Image 
+                src={proposal.photoUrl || PlaceHolderImages[0].imageUrl} 
+                alt="Special Moment" 
+                fill 
+                className="object-cover"
+                data-ai-hint="romantic moment"
+              />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center pt-8">
+            <div className="space-y-4">
+              <p className="font-body text-xl md:text-2xl italic text-muted-foreground">
+                {proposal.message}
+              </p>
+              <div className="font-headline text-xl text-foreground font-semibold">
+                From: {proposal.creatorName}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
               <Button 
                 onClick={handleYes}
                 size="lg" 
-                className="h-16 px-12 text-2xl font-headline bg-primary text-primary-foreground hover:bg-primary/90 rounded-full shadow-xl hover:scale-110 transition-transform flex items-center gap-3"
+                className="h-16 px-10 text-xl font-headline bg-primary text-white hover:bg-primary/90 rounded-2xl shadow-lg transition-all hover:scale-105 active:scale-95 w-full sm:w-auto"
               >
-                <Heart size={24} className="fill-current" /> YES!
+                Yes! 💕
               </Button>
               <Button 
-                variant="outline"
+                variant="secondary"
                 size="lg"
                 onMouseEnter={handleNoHover}
                 style={noButtonStyle}
-                className="h-16 px-10 text-xl font-headline rounded-full border-muted-foreground/30 text-muted-foreground hover:bg-transparent cursor-default sm:cursor-pointer"
+                className="h-16 px-10 text-xl font-headline rounded-2xl bg-muted text-muted-foreground hover:bg-muted w-full sm:w-auto"
               >
-                Maybe...
+                Not Yet
               </Button>
             </div>
-          </div>
-          <div className="text-sm text-muted-foreground italic bg-white/40 inline-block px-4 py-1 rounded-full">
-            From: {proposal.creatorName}
           </div>
         </div>
       ) : (
         <div className="max-w-2xl w-full relative z-10 text-center space-y-8 animate-in fade-in zoom-in duration-1000">
           <div className="relative">
             <div className="absolute inset-0 flex items-center justify-center z-0">
-               <div className="w-64 h-64 bg-primary/40 rounded-full blur-3xl animate-pulse" />
+               <div className="w-64 h-64 bg-primary/20 rounded-full blur-3xl animate-pulse" />
             </div>
             <div className="relative z-10">
-              <div className="w-32 h-32 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-8 heartbeat">
+              <div className="w-32 h-32 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-8 heartbeat">
                 <Heart className="text-primary w-20 h-20 fill-primary" />
               </div>
               <h1 className="font-headline text-6xl md:text-8xl text-primary mb-6 animate-bounce">
-                They said YES! 🎉
+                She said YES! 🎉
               </h1>
               <p className="font-body text-2xl md:text-3xl text-muted-foreground leading-relaxed italic px-4">
-                "I am the luckiest person in the world to have you. Our journey together officially begins here, filled with endless love and joy."
+                "A beautiful journey begins today. My heart is yours forever."
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4 py-8 max-w-xs mx-auto">
-            <div className="explode-container relative h-20">
-               <Heart className="text-primary w-10 h-10 absolute left-1/2 top-1/2 explode" fill="currentColor" />
-            </div>
-            <div className="explode-container relative h-20">
-               <Heart className="text-accent w-10 h-10 absolute left-1/2 top-1/2 explode" fill="currentColor" style={{animationDelay: '0.2s'}} />
-            </div>
-            <div className="explode-container relative h-20">
-               <Heart className="text-pink-300 w-10 h-10 absolute left-1/2 top-1/2 explode" fill="currentColor" style={{animationDelay: '0.4s'}} />
-            </div>
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="explode-container relative h-20">
+                 <Heart 
+                   className="text-primary w-10 h-10 absolute left-1/2 top-1/2 explode" 
+                   fill="currentColor" 
+                   style={{animationDelay: `${i * 0.2}s`}} 
+                 />
+              </div>
+            ))}
           </div>
 
-          <div className="bg-white/40 backdrop-blur-sm p-6 rounded-2xl inline-flex items-center gap-2 text-primary">
-            <Sparkles className="animate-spin" />
-            <span className="font-headline text-xl">A beautiful chapter begins...</span>
-            <Sparkles className="animate-spin" />
+          <div className="bg-white/60 backdrop-blur-sm p-4 rounded-full inline-flex items-center gap-3 text-primary border border-primary/10">
+            <Sparkles className="animate-pulse" size={20} />
+            <span className="font-headline text-xl font-medium">Forever Starts Now</span>
+            <Sparkles className="animate-pulse" size={20} />
           </div>
         </div>
       )}
