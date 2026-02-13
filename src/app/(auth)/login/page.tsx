@@ -1,13 +1,49 @@
 
+"use client";
+
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Heart, ArrowLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Heart, ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeartBackground } from '@/components/HeartBackground';
+import { useAuth, useUser, initiateEmailSignIn } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    initiateEmailSignIn(auth, email, password);
+    // Success is handled by the useEffect above monitoring auth state
+    // Errors would be caught by global listener or we can add local catch if needed
+  };
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="animate-spin text-primary w-12 h-12" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
       <HeartBackground />
@@ -27,20 +63,39 @@ export default function LoginPage() {
           <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
           <CardDescription>Login to manage your Heartfelt Proposals</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="romantic@example.com" className="bg-white/50" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" className="bg-white/50" />
-          </div>
-          <Link href="/dashboard" className="block w-full">
-            <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-11 font-headline">
-              Login
+        <CardContent>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="romantic@example.com" 
+                className="bg-white/50" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input 
+                id="password" 
+                type="password" 
+                className="bg-white/50" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <Button 
+              type="submit"
+              disabled={isLoading}
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-11 font-headline"
+            >
+              {isLoading ? <Loader2 className="animate-spin" /> : 'Login'}
             </Button>
-          </Link>
+          </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 text-center">
           <div className="text-sm text-muted-foreground">

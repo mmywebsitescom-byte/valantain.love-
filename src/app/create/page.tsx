@@ -1,10 +1,10 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Image as ImageIcon, Music, Heart, Sparkles } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Music, Heart, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,10 +12,15 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeartBackground } from '@/components/HeartBackground';
 import { useToast } from '@/hooks/use-toast';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 export default function CreateProposalPage() {
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  
   const [formData, setFormData] = useState({
     to: '',
     from: '',
@@ -23,18 +28,53 @@ export default function CreateProposalPage() {
     photoUrl: '',
     song: 'Romantic Waltz'
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate creation
+    if (!user) return;
+
+    setIsSubmitting(true);
+    const proposalsRef = collection(db, 'users', user.uid, 'proposals');
+    
+    const proposalData = {
+      userId: user.uid,
+      creatorName: formData.from,
+      recipientName: formData.to,
+      message: formData.message,
+      photoUrl: formData.photoUrl,
+      song: formData.song,
+      hasAccepted: false,
+      status: 'SHARED', // Automatically shared for prototyping ease
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+
+    addDocumentNonBlocking(proposalsRef, proposalData);
+
     toast({
       title: "Proposal Created! ✨",
       description: "Taking you to your dashboard to see your masterpiece.",
     });
+
     setTimeout(() => {
       router.push('/dashboard');
     }, 1500);
   };
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="animate-spin text-primary w-12 h-12" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen p-6 md:p-12 relative flex justify-center">
@@ -127,9 +167,10 @@ export default function CreateProposalPage() {
               <div className="pt-6">
                 <Button 
                   type="submit" 
+                  disabled={isSubmitting}
                   className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-14 font-headline text-xl shadow-xl flex items-center justify-center gap-3 rounded-full"
                 >
-                  <Sparkles size={20} /> Generate Magical Proposal
+                  {isSubmitting ? <Loader2 className="animate-spin" /> : <><Sparkles size={20} /> Generate Magical Proposal</>}
                 </Button>
               </div>
             </form>
