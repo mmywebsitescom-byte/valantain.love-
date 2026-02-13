@@ -39,6 +39,7 @@ export default function DashboardPage() {
 
   const getProposalLink = (proposalId: string) => {
     if (!user) return '';
+    // Stable route for sharing
     return `${window.location.origin}/v/${user.uid}/${proposalId}`;
   };
 

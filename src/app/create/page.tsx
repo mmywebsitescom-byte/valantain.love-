@@ -12,8 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeartBackground } from '@/components/HeartBackground';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { collection, doc, serverTimestamp } from 'firebase/firestore';
 
 export default function CreateProposalPage() {
   const { user, isUserLoading } = useUser();
@@ -42,8 +42,10 @@ export default function CreateProposalPage() {
 
     setIsSubmitting(true);
     const proposalsRef = collection(db, 'users', user.uid, 'proposals');
+    const newProposalRef = doc(proposalsRef); // Generate a new document reference with a unique ID
     
     const proposalData = {
+      id: newProposalRef.id,
       userId: user.uid,
       creatorName: formData.from,
       recipientName: formData.to,
@@ -52,11 +54,12 @@ export default function CreateProposalPage() {
       song: formData.song,
       hasAccepted: false,
       status: 'SHARED', // Automatically shared for prototyping ease
+      uniqueShareLink: `${window.location.origin}/v/${user.uid}/${newProposalRef.id}`,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     };
 
-    addDocumentNonBlocking(proposalsRef, proposalData);
+    setDocumentNonBlocking(newProposalRef, proposalData, { merge: true });
 
     toast({
       title: "Proposal Created! ✨",
