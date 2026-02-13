@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile information within the Heartfelt Proposal application. Does not store authentication credentials.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "A display name chosen by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "createdAt"
+      ]
+    },
+    "Proposal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Proposal",
+      "type": "object",
+      "description": "Represents a romantic proposal created by a user, including the message, optional photo, and recipient details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Proposal entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who created this proposal. (Relationship: UserProfile 1:N Proposal)"
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "The name of the person sending the proposal."
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "The name of the person receiving the proposal."
+        },
+        "message": {
+          "type": "string",
+          "description": "The heartfelt romantic message included in the proposal."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "An optional URL to an uploaded photo for the proposal.",
+          "format": "uri"
+        },
+        "uniqueShareLink": {
+          "type": "string",
+          "description": "The unique, shareable URL generated for this specific proposal.",
+          "format": "uri"
+        },
+        "hasAccepted": {
+          "type": "boolean",
+          "description": "Indicates whether the recipient has accepted the proposal (true) or not (false)."
+        },
+        "acceptedAt": {
+          "type": "string",
+          "description": "Timestamp when the proposal was accepted, if 'hasAccepted' is true.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the proposal was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the proposal was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "creatorName",
+        "recipientName",
+        "message",
+        "uniqueShareLink",
+        "hasAccepted",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profile information. The document ID (`{userId}`) matches the Firebase Authentication UID. This ensures path-based ownership for secure access.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique Firebase Authentication User ID (UID) of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/proposals/{proposalId}",
+        "definition": {
+          "entityName": "Proposal",
+          "schema": {
+            "$ref": "#/backend/entities/Proposal"
+          },
+          "description": "Contains proposals created by a specific user. The 'userId' field within each document is denormalized from the parent path for authorization independence. Includes a 'status' field (e.g., 'DRAFT', 'SHARED') to control public readability for sharing.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique Firebase Authentication User ID (UID) of the owner of this proposal."
+            },
+            {
+              "name": "proposalId",
+              "description": "The unique identifier for a specific proposal document."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to be secure, scalable, and highly debuggable, strictly adhering to the core design principles. \n\n**Authorization Independence via Denormalization:**\n\n1.  **User Profiles:** User profiles are stored at `/users/{userId}`. The `userId` in the path directly corresponds to `request.auth.uid`, making authorization for `UserProfile` documents straightforward: `allow read, update, delete: if request.auth.uid == userId;` This eliminates any need for `get()` calls to verify ownership.\n2.  **Proposals:** Proposals are stored in a subcollection under the user: `/users/{userId}/proposals/{proposalId}`. Each `Proposal` document explicitly includes a `userId` field, which is denormalized from its parent `UserProfile`. This is critical for authorization independence, allowing security rules on `Proposal` documents to directly check `request.auth.uid == resource.data.userId` for owner access (create, update, list, delete) without requiring any `get()` operations on the parent `UserProfile` document.\n\n**Support for Query-Aware Security Rules (QAPs):**\n\n1.  **User Profiles (`/users/{userId}`):** Access to individual `UserProfile` documents is strictly controlled by `request.auth.uid == userId`. This ensures that `get` operations on a user's profile are secure and efficient.\n2.  **User's Proposals (`/users/{userId}/proposals`):** The hierarchical path directly supports the 'my proposals page' requirement. Listing (QAP) proposals for a specific user (`/users/{userId}/proposals`) can be secured by `allow list: if request.auth.uid == userId;`. This rule is efficient as it operates purely on path parameters and `request.auth.uid`, ensuring that users can only list their own proposals.\n3.  **Publicly Shared Proposals (`/users/{userId}/proposals/{proposalId}`):** To accommodate sharing proposals via `uniqueShareLink` with recipients who may not be authenticated, each `Proposal` document will include a `status` field (e.g., `DRAFT`, `SHARED`). When a proposal's `status` is `SHARED`, it can be read by unauthenticated users. The rule for `get` operations on a specific `Proposal` document would be `allow get: if request.auth.uid == userId || resource.data.status == 'SHARED';`. This allows direct, efficient reads for both owners and unauthenticated recipients, satisfying the QAP for targeted public reads without allowing broad, unauthenticated `list` access.\n\n**Structural Segregation and Predictability:**\n\n*   Data with different security postures is segregated. `UserProfile` data is inherently private. `Proposal` data is primarily user-owned but can be selectively made public for viewing via a status field, which is a clear, explicit state model. \n*   Consistent naming (`users`, `proposals`, `{userId}`, `{proposalId}`) and the use of the document ID as the primary identifier (e.g., `UserProfile.id` becomes the document ID in `/users/{userId}`) ensure predictability and simplify rule writing.\n*   The `Proposal` entity will include a `status` field (e.g., `DRAFT`, `SHARED`) to explicitly manage its visibility and accessibility, rather than inferring state from other fields."
+  }
+}

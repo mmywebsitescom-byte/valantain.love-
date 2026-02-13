@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * HEARTFELT PROPOSAL SECURITY RULES
+     *
+     * Core Philosophy:
+     * This ruleset implements a strict user-ownership model designed for a romantic proposal application.
+     * Access is primarily governed by the relationship between the authenticated user's UID and the
+     * hierarchical path of the data.
+     *
+     * Data Structure:
+     * All user-specific data is organized under a top-level /users/{userId} collection.
+     * - /users/{userId}: Private profile information.
+     * - /users/{userId}/proposals/{proposalId}: Individual proposals created by the user.
+     *
+     * Key Security Decisions:
+     * 1. Path-Based Ownership: The document ID for a user profile must match the Firebase Auth UID.
+     * 2. Shared Visibility: Proposals support a 'SHARED' status, allowing unauthenticated recipients
+     *    to view a specific proposal if they have the direct link (get), while preventing them from
+     *    browsing the owner's full list of proposals.
+     * 3. Denormalization for Authorization: The 'userId' is stored directly within Proposal documents
+     *    to allow for stateless, high-performance authorization checks.
+     * 4. Prototyping Flexibility: While ownership and relational integrity (IDs matching paths) are
+     *    strictly enforced, the specific shape and types of content fields are left flexible to
+     *    support rapid iteration.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the user is the owner and the document already exists (for updates/deletes). */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the UserProfile entity. Users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) User with UID 'abc' creates a document at /users/abc.
+     * @deny (list) User 'abc' attempts to list all documents in /users.
+     * @principle Enforces strict 1:1 mapping between Auth UID and Profile Document ID.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Prevents user enumeration.
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for the Proposal entity. Owners have full CRUD. Recipients have 'get' access if SHARED.
+       * @path /users/{userId}/proposals/{proposalId}
+       * @allow (get) An unauthenticated user views a proposal where status is 'SHARED'.
+       * @allow (list) User 'abc' lists their own proposals at /users/abc/proposals.
+       * @deny (update) User 'xyz' tries to modify a proposal owned by user 'abc'.
+       * @principle Combines private ownership with status-based public read access.
+       */
+      match /proposals/{proposalId} {
+        // Read: Owners can see all; others can only 'get' (not list) if the status is 'SHARED'.
+        allow get: if isOwner(userId) || resource.data.status == 'SHARED';
+        allow list: if isOwner(userId);
+
+        // Write: Only the owner can create, update, or delete.
+        // We enforce that the internal 'userId' field matches the path for relational integrity.
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
