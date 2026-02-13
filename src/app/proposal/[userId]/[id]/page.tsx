@@ -52,7 +52,10 @@ export default function SharedProposalPage() {
     setHasResponded(true);
   };
 
-  if (!mounted || isLoading) {
+  // Improved loading logic: Wait for mounting and either the document loading state OR the parameters themselves
+  const isInitialLoading = !mounted || (!!proposalRef && isLoading) || !userId || !proposalId;
+
+  if (isInitialLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF0F0]">
         <Loader2 className="animate-spin text-primary w-12 h-12" />
@@ -60,6 +63,7 @@ export default function SharedProposalPage() {
     );
   }
 
+  // Only show "Not Found" if we are mounted, finished loading, and the document actually doesn't exist
   if (!proposal) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF0F0] text-center p-6">
@@ -68,6 +72,9 @@ export default function SharedProposalPage() {
           <Heart className="text-primary w-16 h-16 mx-auto mb-6 opacity-20" />
           <h1 className="font-headline text-4xl text-primary mb-4">Proposal Not Found</h1>
           <p className="text-muted-foreground">This magical link seems to have expired or never existed. Please check with your special someone!</p>
+          <div className="mt-8">
+            <Button variant="outline" onClick={() => window.location.href = '/'}>Go to Home</Button>
+          </div>
         </div>
       </div>
     );
@@ -75,7 +82,6 @@ export default function SharedProposalPage() {
 
   const showSuccess = hasResponded || proposal.hasAccepted;
 
-  // Map song names to URLs if needed, otherwise use a romantic placeholder
   const songUrl = proposal.song === 'Romantic Waltz' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' :
                   proposal.song === 'Piano Serenade' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' :
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';
