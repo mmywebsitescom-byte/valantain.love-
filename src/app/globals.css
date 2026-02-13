@@ -46,17 +46,17 @@
 
 @keyframes float {
   0% {
-    transform: translateY(110vh) translateX(0) scale(1);
+    transform: translateY(0) rotate(0deg) scale(0.8);
     opacity: 0;
   }
-  10% {
-    opacity: 1;
+  15% {
+    opacity: 0.4;
   }
-  90% {
-    opacity: 1;
+  85% {
+    opacity: 0.4;
   }
   100% {
-    transform: translateY(-20vh) translateX(20px) scale(1.5);
+    transform: translateY(-130vh) rotate(45deg) scale(1.5);
     opacity: 0;
   }
 }
@@ -64,7 +64,7 @@
 .heart-animation {
   position: absolute;
   bottom: -10vh;
-  animation: float 10s linear infinite;
+  animation: float linear infinite;
   pointer-events: none;
   z-index: 0;
 }
