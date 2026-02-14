@@ -5,7 +5,7 @@ import { use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { HeartBackground } from '@/components/HeartBackground';
 import { Button } from '@/components/ui/button';
-import { Home, Loader2 } from 'lucide-react';
+import { Home } from 'lucide-react';
 
 interface PageProps {
   params: Promise<{
