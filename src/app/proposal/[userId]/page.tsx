@@ -5,7 +5,7 @@ import { use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { HeartBackground } from '@/components/HeartBackground';
 import { Button } from '@/components/ui/button';
-import { Home } from 'lucide-react';
+import { Home, Loader2 } from 'lucide-react';
 
 interface PageProps {
   params: Promise<{
@@ -25,7 +25,7 @@ export default function LegacyProposalPage({ params }: PageProps) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF0F0] text-center p-6">
       <HeartBackground />
-      <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100">
+      <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100 animate-in fade-in zoom-in">
         <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
           <Home className="text-primary w-8 h-8" />
         </div>

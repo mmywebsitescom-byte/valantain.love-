@@ -41,12 +41,14 @@ export default function SharedProposalPage({ params }: PageProps) {
   const { data: proposal, isLoading } = useDoc(proposalRef);
 
   const handleNoHover = () => {
+    if (hasResponded) return;
     const randomX = Math.random() * 300 - 150;
     const randomY = Math.random() * 300 - 150;
     setNoButtonStyle({
       position: 'relative',
       transform: `translate(${randomX}px, ${randomY}px)`,
-      transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
+      transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+      zIndex: 50
     });
   };
 
@@ -60,9 +62,17 @@ export default function SharedProposalPage({ params }: PageProps) {
     setHasResponded(true);
   };
 
-  const isInitialLoading = !mounted || !userId || !proposalId || (!!proposalRef && isLoading);
+  // Wait for mounting and parameters to be available
+  if (!mounted || !userId || !proposalId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FFF5F7]">
+        <Loader2 className="animate-spin text-primary w-12 h-12" />
+      </div>
+    );
+  }
 
-  if (isInitialLoading) {
+  // Show loading state while fetching from Firestore
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FFF5F7]">
         <div className="text-center space-y-4">
@@ -73,11 +83,12 @@ export default function SharedProposalPage({ params }: PageProps) {
     );
   }
 
+  // Show "Not Found" only after loading completes and if data is truly missing
   if (!proposal) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFF5F7] text-center p-6">
         <HeartBackground />
-        <div className="bg-white p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100 animate-in fade-in zoom-in">
+        <div className="bg-white p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100 animate-in fade-in zoom-in duration-500">
           <Heart className="text-primary w-16 h-16 mx-auto mb-6 opacity-20" />
           <h1 className="font-headline text-4xl text-primary mb-4">Proposal Not Found</h1>
           <p className="text-muted-foreground mb-8">This magical link seems to have expired or never existed. Check the link and try again!</p>
@@ -99,7 +110,7 @@ export default function SharedProposalPage({ params }: PageProps) {
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#FFF5F7] relative overflow-x-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#FFF5F7] relative overflow-hidden">
       <HeartBackground />
       <MusicPlayer autoPlay={true} url={songUrl} />
       
@@ -116,7 +127,6 @@ export default function SharedProposalPage({ params }: PageProps) {
                 alt="Special Moment" 
                 fill 
                 className="object-cover"
-                data-ai-hint="romantic couple"
               />
             </div>
 
