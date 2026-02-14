@@ -41,6 +41,7 @@ export default function SharedProposalPage({ params }: PageProps) {
   const { data: proposal, isLoading } = useDoc(proposalRef);
 
   const handleNoHover = () => {
+    // Client-side only interaction, Math.random is safe here
     const randomX = Math.random() * 300 - 150;
     const randomY = Math.random() * 300 - 150;
     setNoButtonStyle({
@@ -60,7 +61,6 @@ export default function SharedProposalPage({ params }: PageProps) {
     setHasResponded(true);
   };
 
-  // Ensure we are fully mounted and have resolved parameters before checking for proposal existence
   const isInitialLoading = !mounted || !userId || !proposalId || (!!proposalRef && isLoading);
 
   if (isInitialLoading) {
@@ -96,6 +96,7 @@ export default function SharedProposalPage({ params }: PageProps) {
 
   const showSuccess = hasResponded || proposal.hasAccepted;
 
+  // Simple mapping for music URLs based on selection
   const songUrl = proposal.song === 'Romantic Waltz' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' :
                   proposal.song === 'Piano Serenade' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' :
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';

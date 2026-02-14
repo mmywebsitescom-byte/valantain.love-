@@ -15,10 +15,10 @@ interface PageProps {
 
 /**
  * Handles legacy single-segment proposal links to prevent segment name conflicts.
+ * This route is now consistent with the nested folder structure.
  */
 export default function LegacyProposalPage({ params }: PageProps) {
   const router = useRouter();
-  // We use the segment name 'userId' to match the nested folder for NextJS compatibility
   const resolvedParams = use(params);
 
   return (
