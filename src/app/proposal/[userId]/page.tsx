@@ -26,18 +26,21 @@ export default function LegacyProposalPage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF0F0] text-center p-6">
       <HeartBackground />
       <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100">
+        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Home className="text-primary w-8 h-8" />
+        </div>
         <h1 className="font-headline text-4xl text-primary mb-4">Old Link Format</h1>
-        <p className="text-muted-foreground">This proposal link uses an old format. Please use the new link generated in your dashboard.</p>
-        <div className="mt-8 flex flex-col gap-4">
+        <p className="text-muted-foreground mb-8">This proposal link uses an old format. Please use the new link generated in your dashboard.</p>
+        <div className="flex flex-col gap-4">
           <Button 
-            variant="outline"
+            variant="default"
             onClick={() => router.push('/')}
-            className="rounded-full gap-2 border-primary text-primary hover:bg-primary/10"
+            className="rounded-full gap-2 bg-primary hover:bg-primary/90 text-white h-12"
           >
-            <Home size={18} /> Go to Home
+             Go to Home
           </Button>
           {userId && (
-             <p className="text-xs text-muted-foreground italic">Reference ID: {userId}</p>
+             <p className="text-xs text-muted-foreground italic mt-4 opacity-50">Reference ID: {userId}</p>
           )}
         </div>
       </div>

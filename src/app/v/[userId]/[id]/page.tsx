@@ -116,7 +116,7 @@ export default function SharedProposalPage({ params }: PageProps) {
                 alt="Special Moment" 
                 fill 
                 className="object-cover"
-                data-ai-hint="romantic moment"
+                data-ai-hint="romantic couple"
               />
             </div>
 

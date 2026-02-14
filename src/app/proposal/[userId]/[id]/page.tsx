@@ -32,7 +32,7 @@ export default function RedirectToNewPath({ params }: PageProps) {
     <div className="min-h-screen flex items-center justify-center bg-[#FFF5F7]">
       <div className="text-center space-y-4">
         <Loader2 className="animate-spin text-primary w-12 h-12 mx-auto" />
-        <p className="text-primary font-headline text-lg">Redirecting to your proposal...</p>
+        <p className="text-primary font-headline text-xl animate-pulse">Redirecting to your magical proposal...</p>
       </div>
     </div>
   );
