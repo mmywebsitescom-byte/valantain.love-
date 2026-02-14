@@ -39,7 +39,7 @@ export default function DashboardPage() {
 
   const getProposalLink = (proposalId: string) => {
     if (!user) return '';
-    // Stable route for sharing
+    // Stable route for sharing using the /v/ path
     return `${window.location.origin}/v/${user.uid}/${proposalId}`;
   };
 
@@ -70,7 +70,7 @@ export default function DashboardPage() {
   if (isUserLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FFF5F7]">
-        <Loader2 className="animate-spin text-primary w-12 h-12" />
+        <Loader2 className="animate-spin text-primary w-12 h-12 mx-auto" />
       </div>
     );
   }

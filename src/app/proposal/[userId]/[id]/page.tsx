@@ -14,6 +14,7 @@ interface PageProps {
 
 /**
  * Redirects legacy /proposal/[userId]/[id] links to the new /v/[userId]/[id] structure.
+ * Standardized path ensures no conflicts with other dynamic segments.
  */
 export default function RedirectToNewPath({ params }: PageProps) {
   const router = useRouter();
