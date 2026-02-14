@@ -15,7 +15,7 @@ export default function Home() {
           <div className="p-2 bg-primary/20 rounded-full group-hover:bg-primary/30 transition-colors">
             <Heart className="text-primary w-6 h-6 fill-primary" />
           </div>
-          <span className="font-headline text-2xl tracking-wide text-primary-foreground font-bold">
+          <span className="font-headline text-2xl tracking-wide text-primary font-bold">
             Heartfelt Proposal
           </span>
         </div>
@@ -64,7 +64,7 @@ export default function Home() {
           </div>
           <div className="bg-white/40 backdrop-blur-sm p-8 rounded-3xl border border-white/60 shadow-sm flex flex-col items-center">
             <div className="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center mb-4">
-              <Music className="text-accent w-7 h-7" />
+              <Music className="text-pink-500 w-7 h-7" />
             </div>
             <h3 className="font-headline text-xl mb-2">Atmospheric Music</h3>
             <p className="text-muted-foreground text-sm">Pick the perfect melody to set the romantic mood.</p>

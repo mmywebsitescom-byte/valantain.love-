@@ -21,8 +21,8 @@ interface PageProps {
 
 export default function SharedProposalPage({ params }: PageProps) {
   const resolvedParams = use(params);
-  const userId = resolvedParams.userId;
-  const proposalId = resolvedParams.id;
+  const userId = resolvedParams?.userId;
+  const proposalId = resolvedParams?.id;
   
   const db = useFirestore();
   const [hasResponded, setHasResponded] = useState(false);
@@ -41,7 +41,6 @@ export default function SharedProposalPage({ params }: PageProps) {
   const { data: proposal, isLoading } = useDoc(proposalRef);
 
   const handleNoHover = () => {
-    // Client-side only interaction, Math.random is safe here
     const randomX = Math.random() * 300 - 150;
     const randomY = Math.random() * 300 - 150;
     setNoButtonStyle({
@@ -95,8 +94,6 @@ export default function SharedProposalPage({ params }: PageProps) {
   }
 
   const showSuccess = hasResponded || proposal.hasAccepted;
-
-  // Simple mapping for music URLs based on selection
   const songUrl = proposal.song === 'Romantic Waltz' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' :
                   proposal.song === 'Piano Serenade' ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' :
                   'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';
@@ -113,7 +110,7 @@ export default function SharedProposalPage({ params }: PageProps) {
               {proposal.recipientName}, will you be my Valentine?
             </h1>
 
-            <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border-2 border-pink-50">
+            <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border-2 border-pink-50 bg-pink-50/50">
               <Image 
                 src={proposal.photoUrl || PlaceHolderImages[0].imageUrl} 
                 alt="Special Moment" 
@@ -145,7 +142,7 @@ export default function SharedProposalPage({ params }: PageProps) {
                 size="lg"
                 onMouseEnter={handleNoHover}
                 style={noButtonStyle}
-                className="h-16 px-10 text-xl font-headline rounded-2xl bg-muted text-muted-foreground hover:bg-muted w-full sm:w-auto"
+                className="h-16 px-10 text-xl font-headline rounded-2xl bg-muted text-muted-foreground hover:bg-muted w-full sm:w-auto transition-transform duration-200"
               >
                 Not Yet
               </Button>
@@ -170,19 +167,6 @@ export default function SharedProposalPage({ params }: PageProps) {
               </p>
             </div>
           </div>
-
-          <div className="grid grid-cols-3 gap-4 py-8 max-w-xs mx-auto">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="explode-container relative h-20">
-                 <Heart 
-                   className="text-primary w-10 h-10 absolute left-1/2 top-1/2 explode" 
-                   fill="currentColor" 
-                   style={{animationDelay: `${i * 0.2}s`}} 
-                 />
-              </div>
-            ))}
-          </div>
-
           <div className="bg-white/60 backdrop-blur-sm p-4 rounded-full inline-flex items-center gap-3 text-primary border border-primary/10">
             <Sparkles className="animate-pulse" size={20} />
             <span className="font-headline text-xl font-medium">Forever Starts Now</span>

@@ -20,12 +20,12 @@ interface PageProps {
 export default function LegacyProposalPage({ params }: PageProps) {
   const router = useRouter();
   const resolvedParams = use(params);
-  const userId = resolvedParams.userId;
+  const userId = resolvedParams?.userId;
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF0F0] text-center p-6">
       <HeartBackground />
-      <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10">
+      <div className="bg-white/80 p-10 rounded-3xl shadow-xl max-w-md relative z-10 border border-pink-100">
         <h1 className="font-headline text-4xl text-primary mb-4">Old Link Format</h1>
         <p className="text-muted-foreground">This proposal link uses an old format. Please use the new link generated in your dashboard.</p>
         <div className="mt-8 flex flex-col gap-4">
